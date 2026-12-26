@@ -20,3 +20,27 @@ $env:PYTHONPATH = "."
 pytest -v
 python -m src.evaluate --cases-dir cases/held_out --output packets/evaluation_report.md
 python -m src.sign_packets
+
+## Verification & Release History
+
+### Reproducible Local & Clean-Clone Verification
+
+All 12 unit and held-out regression tests and the held-out evaluation suite run deterministically from a fresh clone:
+
+\\ash
+git clone --branch v1.0.2 --depth 1 https://github.com/Get-AZ/agent-trace-investigations-lab.git
+cd agent-trace-investigations-lab
+PYTHONPATH=. pytest -v
+PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/evaluation_report.md
+\\n
+- **Test Suite:** 12 passed (cases/starter + cases/held_out + read-only crm.query_deals regression test)
+- **Held-Out Evaluation:** 100.0% disposition and severity agreement (0 unsupported claims, 0 missed urgent escalations)
+- **CI Enforcement:** .github/workflows/ci.yml executes pytest -v, src.evaluate, and human sign-off checks (verified_by_human == true, non-empty signed_at_utc) across packets/*_verified.json
+
+### Release Milestones
+
+| Release | Commit | Summary |
+| :--- | :--- | :--- |
+| v1.0.0 | 26e24c5 | Initial portfolio release: deterministic triage rules, JSON schemas, citation-verified reviewer assist, held-out evaluation, human-signed packets, and leadership brief |
+| v1.0.1 | 3ab6b46 | Added GitHub Actions CI workflow (.github/workflows/ci.yml) for pytest and held-out evaluation |
+| v1.0.2 | 23155b5 | Normalized line endings via .gitattributes and added signed-packet contract verification to CI |
