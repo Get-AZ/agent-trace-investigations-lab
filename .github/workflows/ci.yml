@@ -24,3 +24,12 @@ jobs:
         env:
           PYTHONPATH: .
         run: python -m src.evaluate --cases-dir cases/held_out --output /tmp/evaluation_report.md
+      - name: Verify human-signed case packets
+        run: |
+          python -c '
+          import json, pathlib
+          for path in sorted(pathlib.Path("packets").glob("*_verified.json")):
+              data = json.loads(path.read_text(encoding="utf-8"))
+              assert data.get("verified_by_human") is True, f"{path} missing human sign-off"
+              assert data.get("signed_at_utc"), f"{path} missing signed_at_utc"
+          '
