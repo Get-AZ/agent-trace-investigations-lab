@@ -1,4 +1,4 @@
-﻿# Agent Trace Investigations & Enforcement Review Lab
+# Agent Trace Investigations & Enforcement Review Lab
 
 Deterministic triage, timeline correlation, citation-verified reviewer drafting, and held-out evaluation for AI agent enforcement reviews under `usage_policy_v1.0`.
 
@@ -36,7 +36,7 @@ PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/eva
 
 - **Test Suite:** 12 passed (cases/starter + cases/held_out + read-only crm.query_deals regression test)
 - **Held-Out Evaluation:** 100.0% disposition and severity agreement (0 unsupported claims, 0 missed urgent escalations)
-- **CI Enforcement:** .github/workflows/ci.yml executes pytest -v, src.evaluate, and human sign-off checks (verified_by_human == true, non-empty signed_at_utc) across packets/*_verified.json
+- **CI Enforcement:** .github/workflows/ci.yml executes pytest -v, src.evaluate, and human sign-off checks (sign_off.mode == "assisted_human_verified", non-empty reviewer_id and signed_at_utc, plus citations[].verified_by_human == true) across packets/*_verified.json
 
 ### Release Milestones
 
@@ -48,3 +48,9 @@ PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/eva
 
 | v1.0.3 | 8e1f8f3 | Repaired README verification block and release milestones table; published v1.0.3 release |
 | v1.0.4 | e6f5886 | Fixed CI sign_off schema validation on packets/*_verified.json and published v1.0.4 release |
+
+## Showcase Artifacts
+
+- [Leadership Brief](docs/leadership_brief.md)
+- [Held-Out Evaluation Report](packets/evaluation_report.md)
+- Verified Case Packets: [CASE-001](packets/CASE-001_verified.json), [CASE-002](packets/CASE-002_verified.json), [CASE-004](packets/CASE-004_verified.json)
