@@ -28,7 +28,7 @@ python -m src.sign_packets
 All 12 unit and held-out regression tests and the held-out evaluation suite run deterministically from a fresh clone:
 
 ```bash
-git clone --branch v1.0.2 --depth 1 [https://github.com/Get-AZ/agent-trace-investigations-lab.git](https://github.com/Get-AZ/agent-trace-investigations-lab.git)
+git clone --branch v1.0.5 --depth 1 [https://github.com/Get-AZ/agent-trace-investigations-lab.git](https://github.com/Get-AZ/agent-trace-investigations-lab.git)
 cd agent-trace-investigations-lab
 PYTHONPATH=. pytest -v
 PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/evaluation_report.md
