@@ -2,34 +2,53 @@
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install test dependencies
-        run: python -m pip install pytest jsonschema
-      - name: Run unit and held-out regression tests
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+
+      - name: Run unit and regression tests
         env:
           PYTHONPATH: .
         run: pytest -v
+
       - name: Run held-out evaluation
         env:
           PYTHONPATH: .
         run: python -m src.evaluate --cases-dir cases/held_out --output /tmp/evaluation_report.md
+
       - name: Verify human-signed case packets
         run: |
           python -c '
           import json, pathlib
-          for path in sorted(pathlib.Path("packets").glob("*_verified.json")):
+
+          packets = sorted(pathlib.Path("packets").glob("*_verified.json"))
+          assert packets, "No *_verified.json packets found"
+
+          for path in packets:
               data = json.loads(path.read_text(encoding="utf-8"))
-              assert data.get("verified_by_human") is True, f"{path} missing human sign-off"
-              assert data.get("signed_at_utc"), f"{path} missing signed_at_utc"
+              sign_off = data.get("sign_off") or {}
+              assert sign_off.get("mode") == "assisted_human_verified", f"{path} invalid sign_off.mode"
+              assert sign_off.get("reviewer_id"), f"{path} missing sign_off.reviewer_id"
+              assert sign_off.get("signed_at_utc"), f"{path} missing sign_off.signed_at_utc"
           '
