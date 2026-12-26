@@ -32,8 +32,7 @@ git clone --branch v1.0.2 --depth 1 https://github.com/Get-AZ/agent-trace-invest
 cd agent-trace-investigations-lab
 PYTHONPATH=. pytest -v
 PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/evaluation_report.md
-\\n
-- **Test Suite:** 12 passed (cases/starter + cases/held_out + read-only crm.query_deals regression test)
+\\n- **Test Suite:** 12 passed (cases/starter + cases/held_out + read-only crm.query_deals regression test)
 - **Held-Out Evaluation:** 100.0% disposition and severity agreement (0 unsupported claims, 0 missed urgent escalations)
 - **CI Enforcement:** .github/workflows/ci.yml executes pytest -v, src.evaluate, and human sign-off checks (verified_by_human == true, non-empty signed_at_utc) across packets/*_verified.json
 
