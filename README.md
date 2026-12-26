@@ -47,7 +47,8 @@ PYTHONPATH=. python -m src.evaluate --cases-dir cases/held_out --output /tmp/eva
 | v1.0.2 | 23155b5 | Normalized line endings via .gitattributes and added signed-packet contract verification to CI |
 
 | v1.0.3 | 8e1f8f3 | Repaired README verification block and release milestones table; published v1.0.3 release |
-| v1.0.4 | e6f5886 | Fixed CI sign_off schema validation on packets/*_verified.json and published v1.0.4 release |
+| v1.0.4 | 28c2d12 | Fixed CI sign_off schema validation on packets/*_verified.json and published v1.0.4 release |
+| v1.0.5 | a23d946 | Aligned README sign_off contract description and linked Week 5 showcase artifacts (#1) |
 
 ## Showcase Artifacts
 
