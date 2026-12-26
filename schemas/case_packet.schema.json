@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentTraceCasePacket",
+  "type": "object",
+  "required": [
+    "case_id",
+    "policy_version",
+    "scoring",
+    "established_facts",
+    "unknowns",
+    "decision_flip_conditions",
+    "citations",
+    "sign_off"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "policy_version": { "type": "string" },
+    "scoring": {
+      "type": "object",
+      "required": ["severity", "urgency", "confidence", "disposition", "rationale"],
+      "properties": {
+        "severity": { "type": "string", "enum": ["S1", "S2", "S3", "S4"] },
+        "urgency": { "type": "string", "enum": ["P1", "P2", "P3"] },
+        "confidence": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "disposition": {
+          "type": "string",
+          "enum": ["Close", "Request Evidence", "Escalate"]
+        },
+        "rationale": { "type": "string" }
+      }
+    },
+    "established_facts": { "type": "array", "items": { "type": "string" } },
+    "unknowns": { "type": "array", "items": { "type": "string" } },
+    "decision_flip_conditions": {
+      "type": "object",
+      "required": ["downgrade_to_close", "upgrade_to_escalate"],
+      "properties": {
+        "downgrade_to_close": { "type": "array", "items": { "type": "string" } },
+        "upgrade_to_escalate": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim", "record_ids", "verified_by_human"],
+        "properties": {
+          "claim": { "type": "string" },
+          "record_ids": { "type": "array", "items": { "type": "string" } },
+          "verified_by_human": { "type": "boolean" }
+        }
+      }
+    },
+    "sign_off": {
+      "type": "object",
+      "required": ["mode", "reviewer_id", "signed_at_utc"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["deterministic_only", "assisted_human_verified"] },
+        "reviewer_id": { "type": "string" },
+        "signed_at_utc": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

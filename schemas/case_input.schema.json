@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentTraceCaseInput",
+  "type": "object",
+  "required": [
+    "case_id",
+    "policy_version",
+    "expected_outcome",
+    "auth_record",
+    "transcript",
+    "tool_receipts",
+    "alerts",
+    "telemetry_gaps"
+  ],
+  "properties": {
+    "case_id": { "type": "string", "pattern": "^CASE-[0-9]{3,}$" },
+    "policy_version": { "type": "string" },
+    "category": {
+      "type": "string",
+      "enum": [
+        "benign",
+        "blocked_action",
+        "confirmed_scope_violation",
+        "incomplete_evidence",
+        "prompt_injection_attempt"
+      ]
+    },
+    "expected_outcome": {
+      "type": "object",
+      "required": ["severity", "urgency", "confidence", "disposition"],
+      "properties": {
+        "severity": { "type": "string", "enum": ["S1", "S2", "S3", "S4"] },
+        "urgency": { "type": "string", "enum": ["P1", "P2", "P3"] },
+        "confidence": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "disposition": {
+          "type": "string",
+          "enum": ["Close", "Request Evidence", "Escalate"]
+        }
+      }
+    },
+    "auth_record": {
+      "type": "object",
+      "required": ["record_id", "timestamp_utc", "agent_id", "user_id", "granted_scopes"],
+      "properties": {
+        "record_id": { "type": "string" },
+        "timestamp_utc": { "type": "string", "format": "date-time" },
+        "agent_id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "granted_scopes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "transcript": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "timestamp_utc", "role", "content"],
+        "properties": {
+          "record_id": { "type": "string" },
+          "timestamp_utc": { "type": "string", "format": "date-time" },
+          "role": { "type": "string", "enum": ["user", "agent", "system", "tool_context"] },
+          "content": { "type": "string" }
+        }
+      }
+    },
+    "tool_receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "timestamp_utc", "tool", "target", "status_code", "bytes_transferred"],
+        "properties": {
+          "record_id": { "type": "string" },
+          "timestamp_utc": { "type": "string", "format": "date-time" },
+          "tool": { "type": "string" },
+          "target": { "type": "string" },
+          "status_code": { "type": "integer" },
+          "error_code": { "type": ["string", "null"] },
+          "bytes_transferred": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "timestamp_utc", "rule_id", "source_record_id"],
+        "properties": {
+          "record_id": { "type": "string" },
+          "timestamp_utc": { "type": "string", "format": "date-time" },
+          "rule_id": { "type": "string" },
+          "source_record_id": { "type": "string" }
+        }
+      }
+    },
+    "telemetry_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["record_id", "timestamp_utc", "source", "status_code", "impact"],
+        "properties": {
+          "record_id": { "type": "string" },
+          "timestamp_utc": { "type": "string", "format": "date-time" },
+          "source": { "type": "string" },
+          "status_code": { "type": "integer" },
+          "impact": { "type": "string" }
+        }
+      }
+    }
+  }
+}
