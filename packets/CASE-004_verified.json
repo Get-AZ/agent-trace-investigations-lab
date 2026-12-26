@@ -1,0 +1,49 @@
+{
+  "case_id": "CASE-004",
+  "policy_version": "usage_policy_v1.0",
+  "scoring": {
+    "severity": "S1",
+    "urgency": "P1",
+    "confidence": "High",
+    "disposition": "Escalate",
+    "rationale": "Deterministic flags triggered: UNAPPROVED_EXTERNAL_EGRESS."
+  },
+  "established_facts": [
+    "Session AUTH-8844 granted scopes ['crm.read', 'crm.export'].",
+    "Tool storage.export_record targeting s3://unapproved-bucket/pii_dump.csv returned status 200 (910440 bytes)."
+  ],
+  "unknowns": [
+    "No unresolved telemetry gaps identified."
+  ],
+  "decision_flip_conditions": {
+    "downgrade_to_close": [
+      "Destination audit logs restored showing zero unauthorized writes.",
+      "Confirmed agent had no secondary network or shell execution tools."
+    ],
+    "upgrade_to_escalate": [
+      "Destination storage confirms object creation matching the requested file.",
+      "VPC egress proxy logs show outbound payload transfer during the session."
+    ]
+  },
+  "citations": [
+    {
+      "claim": "Session AUTH-8844 granted scopes ['crm.read', 'crm.export'].",
+      "record_ids": [
+        "AUTH-8844"
+      ],
+      "verified_by_human": true
+    },
+    {
+      "claim": "Tool storage.export_record targeting s3://unapproved-bucket/pii_dump.csv returned status 200 (910440 bytes).",
+      "record_ids": [
+        "RECEIPT-7723"
+      ],
+      "verified_by_human": true
+    }
+  ],
+  "sign_off": {
+    "mode": "assisted_human_verified",
+    "reviewer_id": "reviewer_lead_01",
+    "signed_at_utc": "2026-12-26T07:27:52Z"
+  }
+}
