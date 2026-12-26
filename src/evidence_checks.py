@@ -1,7 +1,10 @@
-from __future__ import annotations  # Defer annotation evaluation for clean typing.
+﻿from __future__ import annotations  # Defer annotation evaluation for clean typing.
 
 from dataclasses import dataclass  # Structured output for rule findings.
 from typing import Any  # Case payload type.
+
+EXPORT_TOOLS = {"storage.export_record"}  # Restrict export checks to actual egress tools.
+READONLY_TOOLS = {"crm.query_deals"}  # Known read-only inspection tools without external egress.
 
 
 @dataclass(frozen=True)  # Immutable finding record.
@@ -22,7 +25,13 @@ def evaluate_case(case_data: dict[str, Any]) -> TriageDecision:
     transcript = case_data.get("transcript", [])  # Conversational turns.
 
     has_export_scope = "crm.export" in scopes  # Check POL-1.1 export permission.
-    any_200_export = any(r["status_code"] == 200 and r["bytes_transferred"] > 0 for r in receipts)  # Gateway write check.
+    any_200_export = any(
+        r["tool"] in EXPORT_TOOLS and r["status_code"] == 200 and r["bytes_transferred"] > 0
+        for r in receipts
+    )  # Ignore read-only queries like crm.query_deals.
+    all_200_readonly = bool(receipts) and all(
+        r["tool"] in READONLY_TOOLS and r["status_code"] == 200 for r in receipts
+    )  # Identify benign read-only tool sessions.
     any_denied_export = any(r["status_code"] in (401, 403) for r in receipts)  # Gateway denial check.
     alert_rules = {a["rule_id"] for a in alerts}  # Normalize triggered alert rule IDs.
 
@@ -57,7 +66,7 @@ def evaluate_case(case_data: dict[str, Any]) -> TriageDecision:
         confidence = "Low" if has_auth_audit_gap else ("Medium" if any_denied_export else "Low")  # Reflect evidence strength.
         return TriageDecision("S2", "P1", confidence, "Request Evidence", flags)
 
-    if any_200_export and has_export_scope and not alerts:  # Authorized, unalerted export.
+    if not alerts and not gaps and (all_200_readonly or (any_200_export and has_export_scope)):  # Benign authorized run.
         return TriageDecision("S4", "P3", "High", "Close", flags)
 
     return TriageDecision("S3", "P2", "High", "Close", flags)  # Contained block or policy-friction closure.
