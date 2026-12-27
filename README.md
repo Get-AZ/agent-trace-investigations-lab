@@ -1,3 +1,5 @@
+![Agent Trace Investigations & Enforcement Review Lab](assets/agent-trace-investigations-lab-banner.png)
+
 # Agent Trace Investigations & Enforcement Review Lab
 
 Deterministic triage, timeline correlation, citation-verified reviewer drafting, and held-out evaluation for AI agent enforcement reviews under `usage_policy_v1.0`.
